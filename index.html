@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>منو الامبوستر؟</title>
+<meta name="claude:search" content="لعبة جماعية عربية على موبايل واحد: كل لاعب يشوف الكلمة السرية إلا الامبوستر، وبعد النقاش تكشفوا مين هو. شبيهة بلعبة الجاسوس أو Imposter word game.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#1f6f6a;--card:#fdf6e3;--ink:#17302e;--hot:#ffc53d;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f3a38;--card:#1c2b2a;--ink:#f3ecd8;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f3a38;--card:#1c2b2a;--ink:#f3ecd8;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--on);font-family:Cairo,Tahoma,sans-serif;text-align:center}
+main{max-width:26rem;margin:auto;padding:1.5rem 1rem}
+h1,h2,.big{font-family:Lalezar,Cairo,sans-serif;font-weight:400;margin:.3rem 0}
+h1{font-size:3rem;color:var(--hot)}h2{font-size:2rem}
+.card{background:var(--card);color:var(--ink);border-radius:1.5rem;padding:1.5rem 1rem;margin:1rem 0;min-height:13rem;display:flex;flex-direction:column;justify-content:center}
+.big{font-size:2.6rem}
+label{display:block;margin:1rem 0;font-weight:700}
+select,button{font:700 1.1rem Cairo,Tahoma,sans-serif;width:100%;border-radius:1rem;border:0;padding:.8rem}
+select{background:var(--card);color:var(--ink);margin-top:.3rem}
+button{background:var(--hot);color:#17302e;cursor:pointer;margin-top:.8rem}
+:focus-visible{outline:3px solid #fff}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const W={"أكل":["عصيدة","كسرة","قراصة","أقاشي","فول","طعمية","ملاح ويكة","شعيرية"],"أماكن":["المطار","المستشفى","السوق","النيل","المدرسة","الصيدلية","القهوة","الدكان"],"حيوانات":["جمل","كديسة","فيل","تمساح","أسد","حمار","غنماية","زرافة"],"حاجات في البيت":["تلاجة","عنقريب","مروحة","سفنجة","زير","مخدة","مراية","شاحن"],"شغلانات":["دكتور","سواق ركشة","أستاذ","طيار","حلاق","طباخ","عسكري","سباك"]};
+const app=document.getElementById('app'),rnd=n=>Math.floor(Math.random()*n);
+let cfg={n:4,k:1,c:"عشوائي"},g;
+function screen(html,fn){app.innerHTML=html;const b=app.querySelector('#go');if(b)b.onclick=fn}
+const opts=(a,s)=>a.map(v=>`<option ${v==s?'selected':''}>${v}</option>`).join('');
+function setup(){
+screen(`<h1>منو الامبوستر؟</h1><p>كلكم عارفين الكلمة، إلا زول واحد.</p>
+<label>كم زول بيلعب؟<select id="n">${opts(Array.from({length:18},(_,i)=>i+3),cfg.n)}</select></label>
+<label>كم امبوستر؟<select id="k">${opts([1,2,3],cfg.k)}</select></label>
+<label>الفئة<select id="c">${opts(["عشوائي",...Object.keys(W)],cfg.c)}</select></label>
+<button id="go">وزّع الأدوار</button>`,()=>{
+const v=id=>document.getElementById(id).value;
+cfg={n:+v('n'),k:+v('k'),c:v('c')};
+cfg.k=Math.min(cfg.k,Math.floor((cfg.n-1)/2));
+const keys=Object.keys(W),cat=cfg.c=="عشوائي"?keys[rnd(keys.length)]:cfg.c,imp=new Set;
+while(imp.size<cfg.k)imp.add(rnd(cfg.n));
+g={cat,word:W[cat][rnd(W[cat].length)],imp,i:0};pass()})}
+function pass(){
+screen(`<h2>أدّي التلفون للاعب ${g.i+1}</h2><div class="card"><div class="big">ما في زول يعاين غيرك</div></div><button id="go">وريني دوري شنو</button>`,show)}
+function show(){
+const spy=g.imp.has(g.i),last=g.i==cfg.n-1;
+screen(`<h2>لاعب ${g.i+1}</h2><div class="card">${spy?'<div class="big">إنت ذاتك الامبوستر 🤫</div>':`<p>الكلمة السرية</p><div class="big">${g.word}</div>`}<p>الفئة: ${g.cat}</p></div><button id="go">${last?'دسّ الكلمة وأبدوا اللعب':'دسّ الكلمة وأدّي التلفون للبعدك'}</button>`,()=>{g.i++;last?play():pass()})}
+function play(){
+screen(`<h2>يلا أبدوا الونسة</h2><div class="card"><div class="big">لاعب ${rnd(cfg.n)+1} يبدأ</div><p>كل زول يقول كلمة واحدة بتلمّح للكلمة السرية. بعد لفة ولا لفتين صوّتوا على الزول الشاكين فيه.</p></div><button id="go">ورّونا الامبوستر منو</button>`,reveal)}
+function reveal(){
+screen(`<h2>${cfg.k>1?'الامبوسترز':'الامبوستر'}</h2><div class="card"><div class="big">${[...g.imp].sort((a,b)=>a-b).map(i=>'لاعب '+(i+1)).join(' و ')}</div><p>الكلمة كانت: ${g.word}</p><p>لو الامبوستر اتقبض وعرف الكلمة صاح، برضو بيكسب.</p></div><button id="go">دور جديد</button>`,setup)}
+setup();
+</script>
+</body>
+</html>
